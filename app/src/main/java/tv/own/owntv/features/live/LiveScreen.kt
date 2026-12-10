@@ -771,7 +771,9 @@ fun LiveScreen(
                     val probe = minOf(channels.itemCount, 12)
                     for (i in 0 until probe) if (channels[i] != null) loaded++
                     Row(modifier = Modifier.padding(start = 4.mpx, top = 6.mpx)) {
-                        tv.own.owntv.ui.stage.StageTag("DIAG DB=$dbCount PAGE=${channels.itemCount} OK=$loaded/$probe")
+                        tv.own.owntv.ui.stage.StageTag(
+                            stringResource(R.string.diag_list_counts, dbCount, channels.itemCount, loaded, probe),
+                        )
                     }
                 }
                 Spacer(Modifier.height(20.mpx))
