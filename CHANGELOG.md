@@ -7,6 +7,16 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v0.2 — 2026-12-10
+
+### ✨ New features
+- **进 APP 直接进入全屏直播**：开机即上次频道，没有观看记录时进直播频道列表
+- **应用内在线更新**：自动检查本仓库最新 Release，下载并调起系统安装
+- **正式签名发布**：Release 包由固定私钥签名，可直接覆盖升级，不再需要卸载重装
+
+### 🔧 Fixes
+- **APK 文件名与版本号一致**：发布包按 `MyTV-<版本>.apk` 命名
+
 ## v5.2.3 — unreleased
 
 **Database v58**

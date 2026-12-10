@@ -567,7 +567,21 @@ fun OwnTVShell(
                     localSubToast.show(startupChannelUnavailable)
                 }
             }
-            tv.own.owntv.core.settings.StartupMode.HOME -> Unit
+            // STB behaviour on this fork: HOME opens straight into the last channel, fullscreen, with
+            // the channel list, digits and CH+/CH- one key away — the set-top-box habit. Falling back
+            // to the Live TV list (not the home grid) keeps "turns on into television" true even
+            // before anything has been watched. An unset/pinned startup choice of SPECIFIC_CHANNEL or
+            // FAVORITES is untouched: those branches above still win.
+            tv.own.owntv.core.settings.StartupMode.HOME -> {
+                val ch = liveVm.lastWatchedLiveChannel()
+                if (ch != null && playerMode == PlayerMode.NONE) {
+                    zapSource = MainSection.LIVE_TV
+                    liveVm.watchFullscreen(ch, emptyList())
+                    playerMode = PlayerMode.FULLSCREEN
+                } else if (playerMode == PlayerMode.NONE) {
+                    onSelectSection(MainSection.LIVE_TV)
+                }
+            }
         }
         tv.own.owntv.core.util.Perf.stamp("startup-settled")
         onStartupSettled()

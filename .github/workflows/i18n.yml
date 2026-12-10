@@ -35,6 +35,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Must equal android.yml's CORE_SHA: both build core from the same pinned commit.
+  CORE_SHA: c756c937613c0aeb23c66b2b162dd42692ccdbbd
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -104,8 +108,18 @@ jobs:
           # 'tools' is obsolete and Google removed it from the SDK repository; the
           # action still asks for it by default, which fails the whole setup step.
           packages: 'platform-tools'
+      # Same pinned core source build android.yml uses — this fork's app code is ahead of the newest
+      # published core artifact, so the pinned Maven version cannot compile it. Keep the two SHAs in
+      # step or this job goes red for a reason that has nothing to do with translations.
+      - name: Check out core source (pinned)
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/ahXN00/OwnTV_Core.git "$RUNNER_TEMP/owntv_core"
+          git -C "$RUNNER_TEMP/owntv_core" checkout --quiet "$CORE_SHA"
+          echo "CORE_SRC=$RUNNER_TEMP/owntv_core" >> "$GITHUB_ENV"
+          echo "Core source at $CORE_SHA"
       - name: Assemble standard debug + release APKs
-        run: ./gradlew :app:assembleStandardDebug :app:assembleStandardRelease --console=plain
+        run: ./gradlew :app:assembleStandardDebug :app:assembleStandardRelease -Powntv.corePath="$CORE_SRC" --console=plain
       - name: Verify pseudolocale packaging
         env:
           ANDROID_HOME: ${{ env.ANDROID_HOME }}

@@ -19,12 +19,20 @@ permissions:
 
 # Core (tv.own.owntv:core, :player-core) and the mpv engine (tv.own.owntv:libmpv) resolve from OwnTV's
 # public Maven repository, https://ahxn00.github.io/OwnTV_Core/maven — no token, so fork pull requests
-# build exactly like the maintainer's. There is no owntv.corePath here: CI deliberately builds against
-# the PINNED artifact, which is what a release actually ships. Local builds use the composite.
+# build exactly like the maintainer's.
+#
+# CORE_SHA: this fork builds core from SOURCE at a pinned commit (composite build, see the "Check out
+# core source" steps), because its app code already calls core APIs that only exist on core's main
+# branch and core has not published a release containing them. Pinning the SHA — not a branch — keeps
+# a release reproducibly buildable: a core commit landing tomorrow cannot silently change today's APK.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # Pinned core commit this fork builds against. Bump deliberately, never to "main".
+  CORE_SHA: c756c937613c0aeb23c66b2b162dd42692ccdbbd
 
 jobs:
   # A "Pin core x.y.z" pull request opened by core's bump-consumers workflow changes exactly two
@@ -109,17 +117,30 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # This fork's app code is ahead of the newest PUBLISHED core artifact (it uses the in-progress
+      # download / skip-segment / in-app-update APIs), so the pinned Maven version cannot compile it.
+      # Build against core source at a pinned commit instead — reproducible, and no unpublished
+      # artifact to wait for. When core publishes a release that contains these APIs, delete this
+      # step, drop the -Powntv.corePath flags below, and bump owntvCore in libs.versions.toml.
+      - name: Check out core source (pinned)
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/ahXN00/OwnTV_Core.git "$RUNNER_TEMP/owntv_core"
+          git -C "$RUNNER_TEMP/owntv_core" checkout --quiet "$CORE_SHA"
+          echo "CORE_SRC=$RUNNER_TEMP/owntv_core" >> "$GITHUB_ENV"
+          echo "Core source at $CORE_SHA"
+
       # One variant, not `test`/`lint` across every flavor: standard+debug is the variant the JVM
       # tests are written against, and the ABI flavors differ only in the packaged native libs.
       - name: Unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew testStandardDebugUnitTest --stacktrace
+          ./gradlew testStandardDebugUnitTest -Powntv.corePath="$CORE_SRC" --stacktrace
 
       # abortOnError = true in app/build.gradle.kts, so this fails the job on a lint error.
       - name: Lint
         if: always()   # report both verdicts in one run instead of one failure at a time
-        run: ./gradlew lintStandardDebug --stacktrace
+        run: ./gradlew lintStandardDebug -Powntv.corePath="$CORE_SRC" --stacktrace
 
       - name: Upload test and lint reports
         if: always()   # the reports matter most when the step above failed
@@ -162,6 +183,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Check out core source (pinned)
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/ahXN00/OwnTV_Core.git "$RUNNER_TEMP/owntv_core"
+          git -C "$RUNNER_TEMP/owntv_core" checkout --quiet "$CORE_SHA"
+          echo "CORE_SRC=$RUNNER_TEMP/owntv_core" >> "$GITHUB_ENV"
+          echo "Core source at $CORE_SHA"
+
       - name: Compute version (from the git tag on releases)
         id: ver
         run: |
@@ -184,6 +213,8 @@ jobs:
       - name: Decode signing keystore (if configured)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           # Runs on every push (not just tags) so dev builds are also signed RELEASE builds —
           # required since R8 was enabled: only assembleRelease exercises shrinking/keep rules,
@@ -192,6 +223,14 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            # Prove the keystore is readable by this JDK and holds the expected alias BEFORE the
+            # minute-long build — a wrong password or a format Java cannot parse fails here, in
+            # seconds, with the reason instead of an apksigner stack trace.
+            keytool -list -v \
+              -keystore "$RUNNER_TEMP/release.keystore" \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -alias "$KEY_ALIAS" 2>/dev/null \
+              | grep -E "Alias name|Certificate fingerprints|SHA256:" | head -4
             echo "Release signing configured."
           else
             echo "No KEYSTORE_BASE64 secret set — building a debug-signed APK."
@@ -235,7 +274,7 @@ jobs:
           chmod +x ./gradlew
           if [ -n "$KEYSTORE_FILE" ]; then
             echo "Building signed release APKs (both ABI flavors)"
-            ./gradlew assembleRelease --stacktrace
+            ./gradlew assembleRelease -Powntv.corePath="$CORE_SRC" --stacktrace
             # Product flavors split the output by flavor subfolder:
             #   standard/release  -> arm (arm64-v8a + armeabi-v7a) — the main download
             #   x86_64/release    -> x86_64 — emulator / rare x86 box
@@ -247,7 +286,7 @@ jobs:
             echo "X86_SRC=$X86_SRC" >> "$GITHUB_ENV"
           else
             echo "Building debug APK"
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug -Powntv.corePath="$CORE_SRC"
             # Debug also builds both flavors; standard (arm) is the one most likely to be tested on a
             # real device. Surface it as the primary artifact; x86_64 debug is still in its folder.
             SRC=$(ls app/build/outputs/apk/standard/debug/*.apk | head -n1)
@@ -255,27 +294,30 @@ jobs:
             echo "ARM_SRC=$SRC" >> "$GITHUB_ENV"
           fi
 
-      - name: Name the APK (OwnTV-v<version>)
+      - name: Name the APK (MyTV-<version>)
         run: |
           mkdir -p dist
+          # The file name IS the version: MyTV-0.2.apk ships the CHANGELOG section "## v0.2", and the
+          # in-app updater compares this tag against the installed versionName. One number, one name.
           if [ "$IS_TAG" = "true" ]; then
-            OUT="OwnTV-v${{ steps.ver.outputs.name }}.apk"
+            OUT="MyTV-${{ steps.ver.outputs.name }}.apk"
           else
-            OUT="OwnTV-dev-${GITHUB_SHA::7}.apk"
+            OUT="MyTV-dev-${GITHUB_SHA::7}.apk"
           fi
           cp "$ARM_SRC" "dist/$OUT"
           echo "APK_OUT=$OUT" >> "$GITHUB_ENV"
           echo "Packaged dist/$OUT (arm: arm64-v8a + armeabi-v7a)"
           # Tag builds also ship a stable-named copy so a fixed URL always serves the latest signed
-          # release: https://github.com/<repo>/releases/latest/download/OwnTV.apk
+          # release: https://github.com/<repo>/releases/latest/download/MyTV.apk
           # (used by the Fire TV Downloader code and any "always-latest" sideload link).
           if [ "$IS_TAG" = "true" ]; then
-            cp "$ARM_SRC" "dist/OwnTV.apk"
+            cp "$ARM_SRC" "dist/MyTV.apk"
             # Separate x86_64 build for emulators / rare Intel boxes. Pinned to the version only —
             # no always-latest copy, since real devices (the Downloader audience) don't need it.
+            # "x86_64" must stay in the name: the in-app updater picks the asset by that substring.
             if [ -n "$X86_SRC" ]; then
-              cp "$X86_SRC" "dist/OwnTV-x86_64-v${{ steps.ver.outputs.name }}.apk"
-              echo "Packaged dist/OwnTV-x86_64-v${{ steps.ver.outputs.name }}.apk"
+              cp "$X86_SRC" "dist/MyTV-x86_64-${{ steps.ver.outputs.name }}.apk"
+              echo "Packaged dist/MyTV-x86_64-${{ steps.ver.outputs.name }}.apk"
             fi
           fi
 
@@ -325,11 +367,11 @@ jobs:
         if: env.IS_TAG == 'true'
         uses: softprops/action-gh-release@v3
         with:
-          name: OwnTV ${{ github.ref_name }}
+          name: MyTV ${{ github.ref_name }}
           files: |
             dist/${{ env.APK_OUT }}
-            dist/OwnTV.apk
-            dist/OwnTV-x86_64-v${{ steps.ver.outputs.name }}.apk
+            dist/MyTV.apk
+            dist/MyTV-x86_64-${{ steps.ver.outputs.name }}.apk
           body_path: dist/RELEASE_NOTES.md
           # Must stay false: it appends GitHub's auto commit/PR list under the body, which buries the
           # short in-app notes the updater dialog shows.
