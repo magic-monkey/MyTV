@@ -567,7 +567,21 @@ fun OwnTVShell(
                     localSubToast.show(startupChannelUnavailable)
                 }
             }
-            tv.own.owntv.core.settings.StartupMode.HOME -> Unit
+            tv.own.owntv.core.settings.StartupMode.HOME -> {
+                // STB mode: entering the app goes straight to live TV in fullscreen.
+                // Reuse the proven LAST_CHANNEL path (fullscreen player + channel list +
+                // number-key tuning). If there is no resume channel yet, fall back to
+                // the Live TV list rather than Home so the user is still in live TV.
+                val ch = liveVm.lastWatchedLiveChannel()?.takeIf { liveVm.isVisibleToActiveProfile(it) }
+                if (ch != null && playerMode == PlayerMode.NONE) {
+                    zapSource = MainSection.LIVE_TV
+                    liveVm.watchFullscreen(ch, emptyList())
+                    playerMode = PlayerMode.FULLSCREEN
+                } else {
+                    onSelectSection(MainSection.LIVE_TV)
+                    restoreFocus = true
+                }
+            }
         }
         tv.own.owntv.core.util.Perf.stamp("startup-settled")
         onStartupSettled()
