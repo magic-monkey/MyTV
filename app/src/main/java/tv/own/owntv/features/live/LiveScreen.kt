@@ -760,6 +760,20 @@ fun LiveScreen(
                         onClick = onOpenGuide,
                     )
                 }
+                // DIAG: temporary self-check row. DB = rows the count query returns for this key,
+                // PAGE = what Paging reports as the list length. Equal → data is there, the list is
+                // the problem; different → the paging source is returning a short list.
+                run {
+                    val dbCount by vm.count.collectAsStateWithLifecycle()
+                    // Only the first 12 indices: reading further would itself trigger the prefetch
+                    // this diagnostic is meant to observe.
+                    var loaded = 0
+                    val probe = minOf(channels.itemCount, 12)
+                    for (i in 0 until probe) if (channels[i] != null) loaded++
+                    Row(modifier = Modifier.padding(start = 4.mpx, top = 6.mpx)) {
+                        tv.own.owntv.ui.stage.StageTag("DIAG DB=$dbCount PAGE=${channels.itemCount} OK=$loaded/$probe")
+                    }
+                }
                 Spacer(Modifier.height(20.mpx))
                 if (channels.itemCount == 0) {
                     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
