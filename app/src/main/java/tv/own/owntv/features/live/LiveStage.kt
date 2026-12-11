@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.offset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -155,12 +156,16 @@ internal fun LiveStageRow(
         modifier = modifier.fillMaxWidth().onFocusChanged { if (it.hasFocus) onFocus() },
     ) { focused ->
         if (showNumber) {
+            // The column is as wide as three digits at the *current* font scale, not at 100%: the
+            // type is sized in sp and grows with the setting, so a fixed 50 px column clipped the
+            // number to "7…" once the user pushed the font size up.
+            val numberWidth = (50 * LocalDensity.current.fontScale).mpx
             Text(
                 channel.number?.toString().orEmpty(),
                 style = stageText(20, 600).copy(textAlign = TextAlign.End, fontFeatureSettings = Tabular),
                 color = if (focused) stageTone(Color(0xFFE6F2EE), StageColors.FxLine) else StageColors.Dim,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(50.mpx),
+                modifier = Modifier.width(numberWidth),
             )
         }
         LivePlate(channel.displayLogoUrl, 76.mpx, 54.mpx)

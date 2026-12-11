@@ -7,6 +7,11 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v0.4 — 2026-12-11
+
+### 🔧 Fixes
+- **频道编号在高字号下不再被截成「7…」**：编号列宽度随字体缩放同步变化
+
 ## v0.3 — 2026-12-11
 
 ### ✨ New features
