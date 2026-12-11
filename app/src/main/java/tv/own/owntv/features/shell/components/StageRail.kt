@@ -369,8 +369,8 @@ private fun ColumnScope.RailBrand(open: Boolean, namesAlpha: () -> Float) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BrandMark(icon, 50.mpx)
-        // The wordmark, 130 wide (`.brandrow`, `wordmarkC()`).
-        Box(Modifier.graphicsLayer { alpha = namesAlpha() }) { Wordmark(130.mpx) }
+        // The wordmark beside the 50 mark: 1.60 × the mark, as the lockup sizes it.
+        Box(Modifier.graphicsLayer { alpha = namesAlpha() }) { Wordmark(80.mpx) }
     }
 }
 
