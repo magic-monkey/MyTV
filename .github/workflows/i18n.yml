@@ -37,7 +37,7 @@ permissions:
 
 env:
   # Must equal android.yml's CORE_SHA: both build core from the same pinned commit.
-  CORE_SHA: c756c937613c0aeb23c66b2b162dd42692ccdbbd
+  CORE_SHA: 2ff6739995884f55d64b8976f2ec978b75e79854
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -114,7 +114,7 @@ jobs:
       - name: Check out core source (pinned)
         run: |
           set -euo pipefail
-          git clone --filter=blob:none --no-checkout https://github.com/ahXN00/OwnTV_Core.git "$RUNNER_TEMP/owntv_core"
+          git clone --filter=blob:none --no-checkout https://github.com/magic-monkey/OwnTV_Core.git "$RUNNER_TEMP/owntv_core"
           git -C "$RUNNER_TEMP/owntv_core" checkout --quiet "$CORE_SHA"
           echo "CORE_SRC=$RUNNER_TEMP/owntv_core" >> "$GITHUB_ENV"
           echo "Core source at $CORE_SHA"

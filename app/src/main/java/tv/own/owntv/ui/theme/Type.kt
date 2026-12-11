@@ -9,66 +9,37 @@ import androidx.tv.material3.Typography
 /**
  * Typography tuned for the 10-foot TV experience: larger sizes and generous weights so text
  * stays legible from across the room. The selected family is supplied by [OwnTVTheme].
+ *
+ * Every slot is written out explicitly — none borrows TV Material's default size. The defaults were
+ * the smallest text on screen (titleSmall drives the channel name, bodySmall the programme title on
+ * the live rail), so they are also the slots that grew the most here. Line heights stay ~1.33x the
+ * size because the rails and the EPG grid size their rows from the measured text height.
  */
 fun ownTVTypography(fontFamily: FontFamily = FontFamily.SansSerif): Typography {
-    // Preserve TV Material's established metrics for slots OwnTV has not size-tuned, but apply the
-    // selected family to every slot. Category rails and Live rows use titleSmall/bodySmall.
-    val defaults = Typography()
+    fun slot(size: Int, line: Int, weight: FontWeight) = TextStyle(
+        fontFamily = fontFamily,
+        fontWeight = weight,
+        fontSize = size.sp,
+        lineHeight = line.sp,
+    )
+
     return Typography(
-        displayLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 40.sp,
-            lineHeight = 48.sp,
-        ),
-        displayMedium = defaults.displayMedium.copy(fontFamily = fontFamily),
-        displaySmall = defaults.displaySmall.copy(fontFamily = fontFamily),
-        headlineLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 30.sp,
-            lineHeight = 36.sp,
-        ),
-        headlineMedium = defaults.headlineMedium.copy(fontFamily = fontFamily),
-        headlineSmall = defaults.headlineSmall.copy(fontFamily = fontFamily),
-        titleLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
-            lineHeight = 28.sp,
-        ),
-        titleMedium = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 18.sp,
-            lineHeight = 24.sp,
-        ),
-        titleSmall = defaults.titleSmall.copy(fontFamily = fontFamily),
-        bodyLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-            lineHeight = 22.sp,
-        ),
-        bodyMedium = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-        ),
-        bodySmall = defaults.bodySmall.copy(fontFamily = fontFamily),
-        labelLarge = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
-            lineHeight = 18.sp,
-        ),
-        labelMedium = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-        ),
-        labelSmall = defaults.labelSmall.copy(fontFamily = fontFamily),
+        displayLarge = slot(44, 52, FontWeight.Bold),
+        displayMedium = slot(40, 48, FontWeight.Bold),
+        displaySmall = slot(36, 44, FontWeight.Bold),
+        headlineLarge = slot(34, 42, FontWeight.Bold),
+        headlineMedium = slot(30, 38, FontWeight.SemiBold),
+        headlineSmall = slot(28, 35, FontWeight.SemiBold),
+        titleLarge = slot(25, 32, FontWeight.SemiBold),
+        titleMedium = slot(21, 28, FontWeight.SemiBold),
+        // Channel name in the live rail, row titles everywhere.
+        titleSmall = slot(18, 24, FontWeight.SemiBold),
+        bodyLarge = slot(18, 25, FontWeight.Normal),
+        bodyMedium = slot(16, 22, FontWeight.Normal),
+        // Now/Next programme title under a channel name, and other secondary lines.
+        bodySmall = slot(15, 20, FontWeight.Normal),
+        labelLarge = slot(16, 21, FontWeight.SemiBold),
+        labelMedium = slot(14, 19, FontWeight.Bold),
+        labelSmall = slot(13, 18, FontWeight.Bold),
     )
 }

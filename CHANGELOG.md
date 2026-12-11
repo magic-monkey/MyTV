@@ -7,6 +7,13 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v0.3 — 2026-12-11
+
+### ✨ New features
+- **全新 MyTV 应用图标**：M 字标 + 播放徽章，九套主题各一套，桌面 banner 改为 MyTV 字标
+- **界面字号整体放大**：各档文字上调 2~3 号，频道名与节目名提升最明显
+- **字体缩放上限提高到 200%**（原 140%）
+
 ## v0.2 — 2026-12-10
 
 ### ✨ New features
