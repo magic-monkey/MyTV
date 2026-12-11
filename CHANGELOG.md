@@ -7,6 +7,19 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v0.7 — 2026-12-11
+
+### ✨ New features
+- **频道列表显示每个频道的延迟**：台名旁显示首字节耗时，按快慢分绿/琥珀/红三档，不可达显示「—」
+- **播放时显示实时连接速度**：顶栏信息条末尾，Mbps / kbps 自动切换
+
+## v0.6 — 2026-12-11
+
+### ✨ New features
+- **应用内品牌整体换成 MyTV**：导航栏、关于页、图标选择器改用 M 字标 + 播放徽章
+- **字标改为「My」+「TV」**：启动页字标同步更换
+- **界面文案改为 MyTV**：25 种语言，翻译项目相关文案保留原名
+
 ## v0.5 — 2026-12-11
 
 ### ✨ New features
