@@ -240,12 +240,19 @@ val stageAccent: StageAccent
 /**
  * Stage type: a design size and weight in the user's main font (Plus Jakarta Sans by default).
  * Line height is left to the font, as the design's `line-height: normal` leaves it to the browser.
+ *
+ * Every size carries [StageTypeStep] extra design pixels: the 1920-grid sizes were drawn to look
+ * crisp on a monitor and read small from the sofa — the live rail's channel name (22) was the
+ * complaint. One global step keeps the design's proportions instead of re-tuning every call site,
+ * and the small slots (15-20) gain the most in relative terms, which is where legibility was lost.
  */
+private const val StageTypeStep = 3f
+
 @Composable
 @ReadOnlyComposable
 fun stageText(size: Number, weight: Int, letterSpacing: TextUnit = TextUnit.Unspecified) = TextStyle(
     fontFamily = LocalMainFontFamily.current,
-    fontSize = size.mpxSp,
+    fontSize = (size.toFloat() + StageTypeStep).mpxSp,
     fontWeight = FontWeight(weight),
     letterSpacing = letterSpacing,
 )

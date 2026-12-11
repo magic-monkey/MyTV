@@ -7,6 +7,11 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v0.5 — 2026-12-11
+
+### ✨ New features
+- **直播列表、设置等界面文字再放大**：Stage 版式全部字号统一上浮 3 号（台名、节目名、分类名、设置项）
+
 ## v0.4 — 2026-12-11
 
 ### 🔧 Fixes
