@@ -762,6 +762,7 @@ fun PlayerHud(
                 modifier = Modifier.align(Alignment.TopStart),
                 below = matchLine,
                 trailing = if (error == null) liveEpgCard else null,
+                connectionSpeed = if (error == null) { { ConnectionSpeedChip() } } else null,
                 // Hidden behind an error overlay along with the rest of the chrome: a clock ticking
                 // over a failure message just draws the eye to the wrong thing.
                 centre = if (error == null) {

@@ -244,6 +244,10 @@ fun LiveScreen(
     // Multiview: whether the menu offers it at all, how many tiles the grid has, and the confirmation
     // after a channel is kept (null = nothing to say).
     val liveSettings = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    // Per-channel latency. The rows on screen ask for themselves; the store decides whether that is
+    // safe (see ChannelLatencyStore) and caches the answer, so this screen only reads the results.
+    val latencyStore = koinInject<tv.own.owntv.core.live.ChannelLatencyStore>()
+    val latencies by latencyStore.results.collectAsStateWithLifecycle()
     val multiviewEnabled by liveSettings.multiviewEnabled.collectAsStateWithLifecycle(false)
     val multiviewTiles by liveSettings.multiviewTiles.collectAsStateWithLifecycle(
         tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES,
@@ -823,9 +827,12 @@ fun LiveScreen(
                                     androidx.compose.runtime.derivedStateOf { targetChannelIdState.value == channel.id }
                                 }
                                 val parsed = remember(channel.name) { ProviderTags.parse(channel.name) }
+                                // Composed means on screen (or about to be): exactly the rows worth measuring.
+                                LaunchedEffect(channel.id) { latencyStore.request(channel) }
                                 LiveStageRow(
                                     nowMs = rowClockMs,
                                     channel = channel,
+                                    latency = latencies[channel.id],
                                     name = parsed,
                                     // The channel under the cursor answers from the preview itself, so the row
                                     // and the stage beside it can never disagree.

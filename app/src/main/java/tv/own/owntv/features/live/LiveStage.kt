@@ -62,6 +62,7 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.live.ChannelLatency
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.live.ProviderName
 import tv.own.owntv.core.live.ProviderTags
@@ -132,6 +133,7 @@ internal fun LiveHeader(category: String, count: Int?, showChevron: Boolean, mod
  * 76×54, name 22/700, "programme · time left" 17 muted (the time part at 60%), a 300×4 progress line;
  * then the provider tags, ↺ for catch-up, ♥ when a favourite, and the playlist mark. Focused = FX.
  * [trailing] replaces that end group (the player's History sheet shows when each was watched).
+ * [latency] is the measured time-to-first-byte of this channel's stream, shown beside the name.
  */
 @Composable
 internal fun LiveStageRow(
@@ -147,6 +149,7 @@ internal fun LiveStageRow(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     nowMs: Long = System.currentTimeMillis(),
+    latency: ChannelLatency? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     StageRow(
@@ -170,7 +173,13 @@ internal fun LiveStageRow(
         }
         LivePlate(channel.displayLogoUrl, 76.mpx, 54.mpx)
         Column(Modifier.weight(1f)) {
-            Text(name.name, style = stageText(22, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
+                Text(
+                    name.name, style = stageText(22, 700), color = if (focused) StageColors.FxText else StageColors.Text,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                )
+                latency?.let { LatencyChip(it, focused) }
+            }
             val title = now?.title ?: nowTitle
             if (title != null) {
                 val left = now?.let { timeLeftText(minutesLeft(it, nowMs)) }
@@ -196,6 +205,37 @@ internal fun LiveStageRow(
             if (isFavorite) OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.accent, Modifier.size(22.mpx), filled = true)
             mark?.let { StagePlaylistMark(it) }
         }
+    }
+}
+
+/**
+ * The measured time-to-first-byte of a channel's stream, beside its name: a number in ms coloured by
+ * how long it is, "…" while it is being measured, and a dim dash when the stream could not be
+ * reached at all. Nothing at all when the channel has not been asked (see [ChannelLatencyStore]).
+ */
+@Composable
+private fun LatencyChip(latency: ChannelLatency, focused: Boolean) {
+    when (latency) {
+        ChannelLatency.Pending -> Text(
+            stringResource(R.string.content_live_latency_measuring),
+            style = stageText(15, 700), color = StageColors.Dim, maxLines = 1,
+        )
+        ChannelLatency.Unreachable -> Text(
+            stringResource(R.string.content_live_latency_unreachable),
+            style = stageText(15, 700), color = StageColors.Dim, maxLines = 1,
+        )
+        is ChannelLatency.Measured -> Text(
+            stringResource(R.string.content_live_latency_ms, latency.ms),
+            style = stageText(15, 700).copy(fontFeatureSettings = Tabular),
+            // Thresholds are about what a viewer feels, not about the network: under 200 ms a zap is
+            // instant, past 1 s it is a wait, and beyond that the channel is effectively unusable.
+            color = when {
+                latency.ms < 200 -> StageColors.Ok
+                latency.ms < 1000 -> StageColors.Warn
+                else -> StageColors.Danger
+            }.let { if (focused) it else it.copy(alpha = 0.85f) },
+            maxLines = 1,
+        )
     }
 }
 

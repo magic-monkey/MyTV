@@ -71,6 +71,9 @@ internal fun TopBar(
     onBack: () -> Unit, modifier: Modifier = Modifier,
     // Live only: the Now/Next guide, rendered at the far end of the same strip.
     trailing: (@Composable () -> Unit)? = null,
+    // The connection speed, drawn at the end of the chip row. A slot rather than a value so the
+    // once-a-second read stays inside its own composable instead of recomposing the whole top bar.
+    connectionSpeed: (@Composable () -> Unit)? = null,
     // The clock. Rendered between two equal-weight halves so it lands on the true centre of the screen
     // whatever the channel name and guide card happen to be doing on either side of it.
     centre: (@Composable () -> Unit)? = null,
@@ -136,6 +139,7 @@ internal fun TopBar(
                             Text(label, style = tv.own.owntv.ui.theme.stageText(22, 700), color = hudInk.copy(alpha = 0.5f), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         }
                     }
+                    connectionSpeed?.invoke()
                     // The LIVE badge has left the top bar: live status belongs beside the timeline that
                     // describes it, so it is now the stateful badge at the right end of the dock's band A.
                 }
@@ -721,5 +725,41 @@ internal fun NextEpisodeNotice(title: String, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.player_keep_credits), style = tv.own.owntv.ui.theme.stageText(20, 500), color = hudInk)
+    }
+}
+
+/**
+ * The connection speed, once a second, for as long as the HUD is on screen.
+ *
+ * Reads the process-wide receive rate ([NetworkThroughput]) on the player's shared cosmetic beat, so
+ * it costs one wake-up that the position readout is already paying for. Nothing is shown until a
+ * real rate has been measured, and nothing is shown at zero — a paused stream downloading nothing
+ * would otherwise read as a broken connection rather than as "not downloading right now".
+ */
+@Composable
+internal fun ConnectionSpeedChip() {
+    var bitsPerSecond by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) {
+        NetworkThroughput.reset()
+        PlayerHeartbeat.beat.collect { bitsPerSecond = NetworkThroughput.bitsPerSecond() }
+    }
+    if (bitsPerSecond <= 0L) return
+    val res = androidx.compose.ui.platform.LocalResources.current
+    val locale = androidx.core.os.ConfigurationCompat.getLocales(res.configuration)[0] ?: java.util.Locale.US
+    val value = java.text.NumberFormat.getNumberInstance(locale).apply {
+        maximumFractionDigits = 1
+        minimumFractionDigits = 0
+    }
+    // Mbps above a megabit, kbps below it: "0.4 Mbps" tells a viewer nothing they can act on.
+    val label = if (bitsPerSecond >= 1_000_000L) {
+        stringResource(tv.own.owntv.R.string.player_stream_mbps, value.format(bitsPerSecond / 1_000_000.0))
+    } else {
+        stringResource(tv.own.owntv.R.string.player_stream_kbps, value.format(bitsPerSecond / 1_000.0))
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(3.dp).clip(CircleShape).background(hudInk.copy(alpha = 0.3f)))
+        // Accent, not the muted ink the technical chips use: this one changes every second, and next to
+        // a declared bitrate that reads the same way it would otherwise be mistaken for one.
+        Text(label, style = tv.own.owntv.ui.theme.stageText(22, 700), color = hudAccent, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
