@@ -218,11 +218,11 @@ private fun LatencyChip(latency: ChannelLatency, focused: Boolean) {
     when (latency) {
         ChannelLatency.Pending -> Text(
             stringResource(R.string.content_live_latency_measuring),
-            style = stageText(15, 700), color = StageColors.Dim, maxLines = 1,
+            style = stageText(15, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         ChannelLatency.Unreachable -> Text(
             stringResource(R.string.content_live_latency_unreachable),
-            style = stageText(15, 700), color = StageColors.Dim, maxLines = 1,
+            style = stageText(15, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         is ChannelLatency.Measured -> Text(
             stringResource(R.string.content_live_latency_ms, latency.ms),
@@ -234,7 +234,7 @@ private fun LatencyChip(latency: ChannelLatency, focused: Boolean) {
                 latency.ms < 1000 -> StageColors.Warn
                 else -> StageColors.Danger
             }.let { if (focused) it else it.copy(alpha = 0.85f) },
-            maxLines = 1,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
