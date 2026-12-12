@@ -7,6 +7,11 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v0.8 — 2026-12-12
+
+### 🔧 Fixes
+- **播放中的频道列表显示延迟**：左侧频道列表、右侧观看历史、频道浏览器与主列表一致
+
 ## v0.7 — 2026-12-11
 
 ### ✨ New features

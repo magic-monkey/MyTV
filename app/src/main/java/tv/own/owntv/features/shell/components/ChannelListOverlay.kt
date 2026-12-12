@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.i18n.HorizontalDirection
@@ -69,6 +70,7 @@ import tv.own.owntv.ui.theme.stageText
  * switches channel, Back — or pushing outwards past the list edge — closes it, all without leaving
  * full-screen. The current channel is focused first; in the history list it is the newest row, so focus
  * starts on the row after it and OK there really changes channel.
+ * Rows show each channel's measured latency beside its name, exactly as the Live TV list does.
  * The remote's paging keys (CH+/CH−, rewind/fast-forward by default) page through it as in the Live list.
  */
 @Composable
@@ -192,6 +194,11 @@ internal fun ChannelListPanel(
         val onScreen = listState.layoutInfo.visibleItemsInfo.mapNotNull { channels.getOrNull(it.index) }
         if (onScreen.isNotEmpty()) onMinute(onScreen)
     }
+    // Per-channel latency, from the same store the Live TV list reads: a row asks for itself as it is
+    // composed, and the store decides whether probing is safe while this playlist is streaming (one at
+    // a time, and not at all when the provider's connections are all in use).
+    val latencyStore = koinInject<tv.own.owntv.core.live.ChannelLatencyStore>()
+    val latencies by latencyStore.results.collectAsStateWithLifecycle()
     val settingsVm: SettingsViewModel = koinViewModel()
     val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
     val chNavUpSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
@@ -276,9 +283,12 @@ internal fun ChannelListPanel(
         ) {
             itemsIndexed(channels, key = { _, ch -> ch.id }) { index, ch ->
                 val isPlaying = index == playingIndex
+                // Composed means on screen (or about to be): exactly the rows worth measuring.
+                LaunchedEffect(ch.id) { latencyStore.request(ch) }
                 LiveStageRow(
                     nowMs = nowMs,
                     channel = ch,
+                    latency = latencies[ch.id],
                     name = ProviderTags.parse(ch.name),
                     now = nowProgrammes[ch.id],
                     nowTitle = nowPlaying[ch.id],
