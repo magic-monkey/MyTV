@@ -1,310 +1,254 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="extras/brand/app-logos/logo_eggshell_light.png">
-    <img src="extras/brand/app-logos/logo_eggshell.png" alt="OwnTV" width="360">
+    <source media="(prefers-color-scheme: light)" srcset="extras/brand/app-logos/mytv_logo_eggshell_light.png">
+    <img src="extras/brand/app-logos/mytv_logo_eggshell.png" alt="MyTV" width="360">
   </picture>
 </p>
 
 <p align="center">
-  <b>Your own IPTV player for Android TV</b><br>
-  <sub>Fast · modern · remote-first — bring your own M3U, Xtream or Stalker (MAC) sources</sub>
+  <b>专为电视直播打造的 Android TV IPTV 播放器</b><br>
+  <sub>开机即直播 · 简体中文默认 · 频道延迟与连接速度一目了然 · 自带 M3U / Xtream / Stalker 源接入</sub>
 </p>
 
 <p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Android%20TV-3DDC84?logo=android&logoColor=white">
+  <img alt="平台" src="https://img.shields.io/badge/平台-Android%20TV-3DDC84?logo=android&logoColor=white">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Compose for TV" src="https://img.shields.io/badge/Jetpack%20Compose-for%20TV-4285F4?logo=jetpackcompose&logoColor=white">
-  <img alt="Player" src="https://img.shields.io/badge/engines-libmpv%20%2B%20ExoPlayer-FB8C00">
-  <img alt="License" src="https://img.shields.io/badge/license-GPLv3-blue">
-  <img alt="Built with the help of AI" src="https://img.shields.io/badge/built%20with-the%20help%20of%20AI-8A2BE2">
-  <a href="https://hosted.weblate.org/engage/owntv/">
-    <img alt="Translation status" src="https://hosted.weblate.org/widget/owntv/svg-badge.svg">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/ahXN00/OwnTV/actions/workflows/android.yml">
-    <img alt="Android CI" src="https://github.com/ahXN00/OwnTV/actions/workflows/android.yml/badge.svg">
+  <img alt="播放引擎" src="https://img.shields.io/badge/引擎-libmpv%20%2B%20ExoPlayer-FB8C00">
+  <img alt="许可" src="https://img.shields.io/badge/许可-GPLv3-blue">
+  <a href="https://github.com/magic-monkey/MyTV/releases/latest">
+    <img alt="最新版本" src="https://img.shields.io/github/v/release/magic-monkey/MyTV?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=brightgreen">
   </a>
 </p>
 
 ---
-OwnTV is a native **Android TV** IPTV **player**, built with Kotlin and Jetpack Compose for TV. It
-runs **two playback engines** — libmpv (FFmpeg) for the widest compatibility, ExoPlayer (Media3) for
-near-instant Live TV — and it is a *player only*: you bring your own **Xtream** login, **M3U**
-playlist (URL or a local file) or **Stalker/Ministra** portal.
 
-> ⚠️ OwnTV ships **no** channels, playlists, subscriptions or streams. You are responsible for the
-> sources you add.
-
-Open source, GPLv3, original code, built with the help of AI. **Android TV only** — leanback
-launcher, D-pad first.
-
-> ### 📖 New here? **[User Guide →](extras/USER_GUIDE.md)**
-> Every feature, where to find it, and the remote shortcuts — on one page.
-
----
-
-## 💬 Community
-
-Questions, ideas, bug reports — **join the OwnTV Telegram group:**
-
-### 👉 [t.me/owntvplayer](https://t.me/owntvplayer)
-
-<a href="https://t.me/owntvplayer"><img src="extras/qr-codes/telegram_qr_code.jpg" alt="Scan to join the OwnTV Telegram group" width="150"></a>
+> ## ⚠️ 郑重声明：本项目是基于 OwnTV 修改的衍生版本
+>
+> **MyTV 不是原创项目。** 它是在上游开源项目 **[OwnTV](https://github.com/ahXN00/OwnTV)**（作者
+> [@ahXN00](https://github.com/ahXN00)，及其配套的
+> **[OwnTV_Core](https://github.com/ahXN00/OwnTV_Core)** 核心库）的基础上修改、裁剪并重新打包而成的
+> **非官方衍生版本（fork）**，与上游作者及上游社区没有任何隶属或背书关系。
+>
+> - 上游项目的名称、商标、图标与文档版权归其原作者所有；本仓库仅在 GPLv3 许可允许的范围内使用与修改其代码。
+> - 本仓库的修改集中在**直播体验、国内使用习惯与品牌外观**三方面（详见下文「本修改版做了什么」）；
+>   播放器内核、数据库、同步、解析、EPG 与双播放引擎等绝大部分代码均直接来自上游。
+> - 上游的问题、需求与翻译贡献请到上游仓库提出；只有本修改版自身的问题才提到本仓库。
+> - 本项目沿用上游的 **GNU General Public License v3.0**，详见 [LICENSE](LICENSE)。
 
 ---
 
-## ✨ Features
+## 这是什么
 
-### 🎬 Playback
-- **Two engines** — mpv for compatibility, ExoPlayer for instant Live TV, with automatic fallback and a per-channel override
-- **4K HDR** direct rendering, optional auto frame-rate matching, surround sound with a stereo safety net, 150% volume boost
-- **Subtitles** — text, image and closed captions, plus OpenSubtitles search and local files
-- **Skip intro, recap, end credits and preview** in films and series — a button or automatically, from [TheIntroDB](https://theintrodb.org/)
-- Resume, next-episode auto-play, mini-player/PiP, picture-in-picture when you press Home, audio-only mode, live stream-info overlay
-- Media-session transport keys and proper audio focus — it behaves like a TV app
-- An **error log you can export** for any stream that misbehaves
+MyTV 是一个原生 **Android TV** IPTV **播放器**，用 Kotlin 与 Jetpack Compose for TV 编写。它只做播放器
+一件事：你自己提供 **M3U** 播放列表（URL 或本地文件）、**Xtream** 账号或 **Stalker/Ministra** 门户
+（Portal URL + MAC）。
 
-### 🧭 Browse
-- **Home** with Continue Watching and **Now Trending** (TMDB rankings matched to what your provider can actually play)
-- Live TV · Movies · Series · Downloads · Guide, with per-profile row order, Favorites, History and search
-  (voice search where the TV has a speech recogniser)
-- **Multiple playlists** at once, with provider labels everywhere they could be confused
-- Rename, hide, reorder and combine categories; bulk rename rules
-- **TMDB** posters, plots, cast and trailers in 40 languages — scales to ~50k channels / ~168k movies
-- **Two layouts for Movies & Series** — the classic three panels, or **Cinematic**: the focused title's artwork full-bleed behind the whole screen, with its details and cast above a wide poster grid
-- Adjustable panel widths per section, including hiding the preview pane entirely
+> ⚠️ MyTV **不附带**任何频道、播放列表、订阅或直播流。你添加什么源、看到什么内容，责任都在你自己。
 
-### 📥 Sources & EPG
-- **Xtream**, **M3U** and **Stalker/Ministra** — add any of them from your phone over Wi-Fi (QR + PIN)
-- **TV Guide** (XMLTV) with a live Now marker, multiple guide sources and automatic channel matching
-- **Catch-up TV** up to 7 days, live rewind, and *Go back to…* even for channels with no guide
-- Guide time offset, per-source guide logos, per-channel EPG fixes
-- **Protected (DRM) channels** — Widevine and ClearKey, read from the playlist, nothing to configure
-- Custom **DNS** (Google, Cloudflare, Quad9, DoH or your own)
+相比上游，本修改版把重心完全放在**电视直播**上：打开应用直接进直播、界面默认简体中文、字号按客厅
+观看距离放大、每个频道旁边直接显示延迟、播放时显示实时连接速度。
 
-### ⏺️ Recording & Multiview
-- Record live TV from the guide, the channel list or while watching — including every showing of a programme
-- **Multiview** — up to four channels at once, with one carrying the sound
-- OwnTV measures how many streams your provider allows and warns before it refuses one
+## 本修改版做了什么
 
-### 👥 Profiles & Downloads
-- Multiple profiles with their own favourites, history and resume points, PIN locks and a Kids mode; lock single categories behind a PIN, and optionally Settings too
-- Per-profile startup: Home, last channel, the last channel in the TV Guide or Live TV, Favorites, or one
-  chosen channel
-- Offline movies and episodes with pause, resume, retry and a storage bar
+### 📺 直播专版
 
-### 🎨 Look & robustness
-- Your own accent colour and focus highlight, frosted **Glass** with adjustable opacity, and a Stage,
-  Picture or Plain background
-- **Dark and Light themes** (or follow the TV) across the whole app, the player included
-- Font sizing for the interface and for popups, independently
-- **Remote Shortcuts** — map spare colour, number, channel and media keys to 26 actions; **Player buttons**
-  choose what OK and a held OK do in the player, swap channel up/down, and turn number keys off
-- **Menu labels** — the section names beside the menu icons: off, when focused, or always
-- **26 interface languages**, RTL-aware, chosen before anything else on a fresh install
-- **Backup & Restore** to a single `.own` file, optionally encrypted, locally or over Wi-Fi
-- **Set up from another device** — a new box copies everything from the OwnTV device you already
-  have over your own Wi-Fi, offered on the first setup screen rather than buried in the menus
-- In-app updates; memory-safe lists, auto-reconnect and offline detection throughout
+- **导航栏只保留直播相关分区**：搜索、主页、直播、节目指南、更多。
+  「更多」里是设置、收藏、观看记录、备份和恢复、本地同步、错误日志与关于。
+  体育、电影、剧集、下载、本地文件五个分区**不再出现在导航栏**——它们的代码仍在核心里，只是
+  界面上没有入口（除非你自己把遥控器快捷键映射到这些分区）；需要恢复时把对应的 `MainSection`
+  加回 `StageRail.kt` 的 `StageRailOrder` 即可。
+- **开机直进全屏直播**：启动即播放上次观看的频道；还没有观看记录时，直接进入直播频道列表。
+- **界面默认简体中文**：「跟随系统」在本版本里解析为 `zh-CN`；手动选过的其他语言照旧生效。
 
----
+### 🔢 看得见的网络状态
 
-## 📸 Screenshots
+- **每个频道显示延迟**：台名旁显示该频道流地址的**首字节耗时（TTFB）**，按快慢分三档着色——
+  `< 200 ms` 绿色、`< 1000 ms` 琥珀色、更高为红色；连不上的频道显示「—」，测量中显示「…」。
+  只探测屏幕上已组合出来的行，结果缓存 5 分钟；正在播放时降到单并发，播放列表的连接数占满时
+  干脆不测，绝不为了一个数字掐断你正在看的画面。
+- **播放时显示实时连接速度**：播放器顶栏信息条末尾显示当前下行速率，Mbps / kbps 自动切换，
+  速率为零时自动隐藏。
+
+  <img src="extras/screenshots/mytv-speed-chip.png" alt="播放顶栏显示连接速度" width="620">
+- **播放中的侧边频道列表同样显示延迟**：全屏播放时按 `DPAD_LEFT` 打开的浮层与主列表保持一致。
+
+### 🔠 看得清的字号
+
+- **界面字号整体放大**：各档文字上调 2~3 号，频道名与节目名提升最明显。
+- **字体缩放上限提高到 200%**（上游为 140%），按 5% 一档调节。
+- **频道编号列宽随字号缩放**：高字号下编号不再被截成「7…」。
+
+### 🎨 MyTV 品牌
+
+- **全新应用图标**：M 字标 + 播放徽章，九套主题各一套；电视桌面 banner 改为 MyTV 字标。
+- **应用内品牌同步更换**：导航栏、关于页、图标选择器与启动页统一使用 M 字标与「My」+「TV」字标。
+- **界面文案改为 MyTV**：25 种语言包中的用户可见名称全部替换（指向**上游**翻译项目的三条文案
+  保留原名，否则会链接到一个不存在的页面）。
+
+### 🔄 自带更新与签名
+
+- **应用内在线更新**：自动检查**本仓库**的最新 Release，下载并调起系统安装。
+  （更新源必须指向本仓库——指向上游会拿到用不同密钥签名的 APK，Android 会拒绝覆盖安装。）
+- **正式签名发布**：Release 包由固定私钥签名，可直接覆盖升级，不需要卸载重装。
+
+## 沿用上游的能力
+
+以下功能来自上游 OwnTV，本修改版原样保留：
+
+- **双播放引擎**：libmpv（FFmpeg）求最广的兼容，ExoPlayer（Media3）求直播秒开；自动回退，支持按频道单独指定。
+- **4K HDR** 直出、可选自动帧率匹配、环绕声与立体声兜底、150% 音量增强。
+- **字幕**：文本、图形与隐藏字幕，支持 OpenSubtitles 搜索与本地文件。
+- **源接入**：Xtream、M3U、Stalker/Ministra，支持用手机扫码 + PIN 在电视上添加。
+- **电视节目指南（EPG）**：XMLTV 多源、当前节目标记、自动频道匹配。
+- **回看与录制**：最多 7 天回看、直播时移，以及没有节目指南的频道的「回到…」；
+  录制入口仍在（节目指南、频道列表、播放中），但**录制列表所在的「下载」分区已从导航栏移除**，
+  想看回放需要先按上面的方法把该分区加回来。
+- **多画面**：最多四路频道同屏，其中一路出声音（需在设置中开启）。
+- **多用户配置**：各自的收藏、历史与续播点，PIN 锁与儿童模式。
+- **备份与恢复**：单个 `.own` 文件，可选加密，本地或 Wi-Fi 传输。
+- **深色 / 浅色主题**、自选强调色与背景、遥控器按键自定义、远程快捷键。
+- **多语言界面**：沿用上游的全部语言包，本版本默认简体中文。
+- **可导出的播放错误日志**，便于排查不听话的直播流。
+
+## 📸 截图
 
 <table>
   <tr>
-    <td align="center"><img src="extras/screenshots/Home.png" alt="Home screen"><br><sub>Home — Continue Watching</sub></td>
-    <td align="center"><img src="extras/screenshots/LiveTV_with_PreviewON.png" alt="Live TV with preview"><br><sub>Live TV — preview playing</sub></td>
+    <td align="center"><img src="extras/screenshots/mytv-live-list.png" alt="直播频道列表"><br><sub>直播列表 — 节目名与延迟</sub></td>
+    <td align="center"><img src="extras/screenshots/mytv-guide.png" alt="电视节目指南"><br><sub>电视节目指南（EPG）</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="extras/screenshots/EPG_loaded.png" alt="TV Guide"><br><sub>TV Guide (EPG)</sub></td>
-    <td align="center"><img src="extras/screenshots/Settings_Main.png" alt="Settings"><br><sub>Settings</sub></td>
+    <td align="center"><img src="extras/screenshots/mytv-player-overlay.png" alt="播放中的频道列表"><br><sub>播放中 — 侧边频道列表同样显示延迟</sub></td>
+    <td align="center"><img src="extras/screenshots/mytv-about.png" alt="关于页"><br><sub>关于页 — MyTV 品牌</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="extras/screenshots/mytv-icon-themes.png" alt="九套主题图标"><br><sub>九套主题图标与电视桌面 banner</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="extras/screenshots/mytv-tv-desktop.png" alt="电视桌面上的 MyTV"><br><sub>电视桌面上的 MyTV</sub></td>
   </tr>
 </table>
 
-More in **[extras/screenshots/](extras/screenshots/)**.
+更多截图见 **[extras/screenshots/](extras/screenshots/)**。
+
+## 📥 安装
+
+从 [**最新 Release**](https://github.com/magic-monkey/MyTV/releases/latest) 下载签名 APK：
+
+```
+https://github.com/magic-monkey/MyTV/releases/latest/download/MyTV.apk
+```
+
+每个 Release 提供三个文件：
+
+| 文件 | 用途 |
+|------|------|
+| `MyTV.apk` | arm 架构，**所有真实电视盒子**用这个（上面的直链也是它） |
+| `MyTV-<版本>.apk` | 与 `MyTV.apk` 内容相同，带版本号便于归档 |
+| `MyTV-x86_64-<版本>.apk` | 模拟器与少数 Intel 盒子 |
+
+安装方式：U 盘拷贝、`adb install`、或「Send files to TV」之类的局域网传文件工具。
+最低 **Android 8.0 / API 26**。
+
+> 请只从本仓库的 Releases 安装。**不要**使用上游 OwnTV 的 Downloader 短码——它下载的是上游的 APK，
+> 签名不同，无法覆盖安装本应用。
+
+## 🗓️ 第一次使用：别忘了添加 EPG 源
+
+节目指南不会自动出现，需要你告诉应用去哪里取节目单：
+
+**设置 › 来源与节目指南 › 电子节目指南（EPG）源 › 添加 › 从播放列表填充**
+
+如果播放列表自带 XMLTV 地址，这一步会自动填好；否则手动填入 XMLTV URL（支持 `.gz`）。
+添加后同步一次，**重启应用**，频道列表里的「正在播出 / 接下来」才会刷新。
+部分频道没有节目名，通常是 XMLTV 源本身没有提供这些频道的数据，不是程序故障。
+
+## 🛠️ 从源码构建
+
+> 只想装来用的话直接看上面的[安装](#-安装)一节。
+
+本仓库的界面代码依赖核心库（`tv.own.owntv:core` / `:player-core`）中尚未发布的接口，因此**从源码
+构建核心库**，而不是拉取已发布的 Maven 制品。核心库同样是本修改版的 fork：
+**[magic-monkey/OwnTV_Core](https://github.com/magic-monkey/OwnTV_Core)**，固定在
+`.github/workflows/android.yml` 里 `CORE_SHA` 指定的提交上。
+
+```bash
+# 1. 取出核心库源码（提交号见 .github/workflows/android.yml 的 CORE_SHA）
+git clone https://github.com/magic-monkey/OwnTV_Core.git
+git -C OwnTV_Core checkout <CORE_SHA>
+
+# 2. 构建本应用，指向核心库源码
+./gradlew assembleStandardRelease -Powntv.corePath="$PWD/OwnTV_Core"
+```
+
+- **构建变体**：`standard` 用于真实设备与 arm 模拟器，`x86_64` 用于 x86_64 模拟器。
+  原生播放库只会在 ABI 匹配的包体里加载。
+- **签名**：Release 构建从环境变量 `KEYSTORE_FILE` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` /
+  `KEY_PASSWORD` 读取签名凭据（CI 通过 GitHub Secrets 注入）；本地也可以把这四项写成
+  `owntv.keystoreFile` / `owntv.keystorePassword` / `owntv.keyAlias` / `owntv.keyPassword` 放进
+  **用户级** `~/.gradle/gradle.properties`（不要提交进仓库）。两者都没有时构建照常成功，只是产物未签名。
+- 命令行产物位于 `app/build/outputs/apk/`。
+
+**技术栈**
+
+| 领域 | 选型 |
+|------|------|
+| 语言 | Kotlin 2.4.20（不使用 `kotlin-android` 插件） |
+| 构建 | AGP 9.4.0 / Gradle 9.8.2，KSP2 2.3.11，JDK 25 |
+| 界面 | Jetpack Compose for TV（`androidx.tv:tv-material` 1.1.0），Compose BOM 2026.08.00 |
+| 媒体 | **libmpv**（FFmpeg）· **ExoPlayer / Media3** 1.11.1 |
+| 数据库 | Room 2.8.5 + Paging 3.5.1 + FTS4 |
+| 依赖注入 · 网络 · 图片 | Koin 4.2.2 · OkHttp 5 · Coil 3.6.0 |
+
+`minSdk 26`，`targetSdk 36`，`compileSdk 37`，`applicationId tv.own.owntv`（沿用上游包名，以便覆盖升级）。
+
+## 📚 文档
+
+- 📖 **[上游用户指南](extras/USER_GUIDE.md)**（英文）— 上游 OwnTV 的完整功能说明与遥控器快捷键。
+  注意其中关于体育、电影、剧集、下载、本地文件分区的描述在本修改版中**没有导航入口**。
+- 📄 **[上游产品说明书](extras/OwnTV_Master_Product_Brief.md)**（英文）— 上游的完整功能与架构参考。
+- 📝 **[CHANGELOG.md](CHANGELOG.md)** — 本修改版自 `v0.2` 起的版本记录（`v5.2.3` 及更早为上游条目）。
+
+## 🤝 参与
+
+本仓库欢迎针对**本修改版**的问题反馈与改进建议。请保持「只做播放器、源由用户自带」的定位，
+并沿用现有代码风格。
+
+- 属于**上游 OwnTV** 的问题、需求与翻译贡献，请到
+  [ahXN00/OwnTV](https://github.com/ahXN00/OwnTV) 提出。
+- 界面翻译由上游的 [Hosted Weblate 项目](https://hosted.weblate.org/projects/owntv/) 维护。
+
+## 🙏 致谢
+
+- **[OwnTV](https://github.com/ahXN00/OwnTV)** 及其作者 [@ahXN00](https://github.com/ahXN00) ——
+  没有上游的开源工作，就没有本修改版。
+- **[Weblate](https://weblate.org/)** 与所有译者 — 多语言界面由他们提供。
+- **[TMDB](https://www.themoviedb.org/)** — 影视元数据与预告片。
+  **本产品使用 TMDB API，但未获 TMDB 认可或认证。**
+- **[OpenSubtitles.com](https://www.opensubtitles.com/)** — 字幕搜索与下载。
+  **本产品使用 OpenSubtitles API，但未获其认可或认证。** 使用你自己的账号登录，并受其条款与下载额度约束。
+- **[mpv](https://mpv.io/)**（经由 [libmpv](https://github.com/mpv-android/mpv-android)，基于
+  [FFmpeg](https://ffmpeg.org/)）与 **[Media3 / ExoPlayer](https://github.com/androidx/media)** ——
+  两个播放引擎。
+- [Jetpack Compose for TV](https://developer.android.com/jetpack/compose) ·
+  [Room](https://developer.android.com/jetpack/androidx/releases/room) ·
+  [Koin](https://insert-koin.io/) · [OkHttp](https://square.github.io/okhttp/) ·
+  [Coil](https://coil-kt.github.io/coil/) · [ZXing](https://github.com/zxing/zxing)
+  以及更广泛的 Kotlin / AndroidX 开源生态。
+
+## ⚖️ 法律声明
+
+MyTV 只是一个媒体**播放器**。它不附带任何频道、播放列表、订阅或内容，也不认可、不协助访问未经授权的
+直播流。用户对自己添加的源以及遵守相关法律与权利负有全部责任。
+
+## 📄 许可
+
+沿用上游的 **GNU General Public License v3.0（GPLv3）** — 见 [LICENSE](LICENSE)。
+
+简而言之：你可以自由使用、研究、修改与再分发（包括商用），但任何再分发的版本（包括 fork 与基于它的
+商业产品）同样必须以 GPLv3 授权并公开源码。
 
 ---
 
-## 🧱 Tech stack
-
-| Area | Choice |
-|------|--------|
-| Language | Kotlin 2.4.20 (no `kotlin-android` plugin) |
-| Build | AGP 9.4.0 / Gradle 9.8.2, KSP2 2.3.11, JDK 25 |
-| UI | Jetpack Compose for TV (`androidx.tv:tv-material` 1.1.0), Compose BOM 2026.08.00 |
-| Media | **libmpv** (FFmpeg) · **ExoPlayer/Media3** 1.11.1 |
-| Database | Room 2.8.5 + Paging 3.5.1 + FTS4 |
-| DI · Network · Images | Koin 4.2.2 · OkHttp 5 · Coil 3.6.0 |
-
-`minSdk 26`, `targetSdk 36`, `compileSdk 37`, `applicationId tv.own.owntv`.
-
-> **Build note:** there is no `kotlin-android` plugin. AGP 9 ships its own Kotlin, but the Compose
-> compiler plugin pulls the Kotlin Gradle plugin up to the `kotlin` version in
-> `gradle/libs.versions.toml` — that is what compiles the app, so keep the Compose compiler plugin on
-> exactly that version. KSP versions independently and does not have to match it.
-
-## ⚙️ How it works
-
-- **Parsing & sync** — M3U is line-streamed and Xtream JSON is read with `JsonReader`, so a huge
-  provider payload is never fully buffered. Refresh is chunked, cancellable and reports progress.
-- **Storage** — a 27-entity Room schema with FTS4 search; Paging 3 with a bounded size keeps memory
-  flat across 50k-item lists.
-- **EPG** — XMLTV is stream-parsed (gzip-aware) into a rolling window and pruned.
-- **Player** — two engines behind one `PlaybackEngine` interface, with a four-rung fallback ladder.
-  Live promotes the running preview straight to full screen with no reload.
-- **DI** — Koin modules.
-
-### Project layout
-
-This repository is the **Android TV app**. Everything underneath it — database, sync, parsers, EPG,
-backup, settings storage, the playback engines and every translated string — is a separate core
-library, shared with the [**OwnTV Mobile**](https://github.com/ahXN00/OwnTV_Mobile) app for phones
-and tablets.
-
-```
-OwnTV/  (this repo)
-tv.own.owntv/
-├── player/      the TV player HUD, surfaces and mini-player
-├── ui/          theme + reusable components
-├── features/    setup, shell, live, movies, series, search, downloads, epg, profiles, settings
-└── di/          Koin modules
-
-OwnTV_Core/  (separate repo, published as tv.own.owntv:core / :player-core)
-├── core/        database, network, parsers, Stalker, repository, sync, strings
-└── player-core/ libmpv + ExoPlayer engines, fallback ladder, watchdogs, diagnostics
-
-OwnTV_Mobile/  (separate repo, the phone and tablet app on the same core)
-```
-
-**Related repositories**
-
-- 📱 **[OwnTV Mobile](https://github.com/ahXN00/OwnTV_Mobile)** — the phone and tablet app, built on
-  the same core.
-- 🧩 **[OwnTV Core](https://github.com/ahXN00/OwnTV_Core)** — the shared engine both apps run on.
-
-## 📚 Docs (`extras/`)
-
-- 📖 **[User Guide](extras/USER_GUIDE.md)** — every feature and where to find it.
-- 📄 **[Master Product Brief](extras/OwnTV_Master_Product_Brief.md)** — the full as-built feature and
-  architecture reference.
-
-## 📥 Installing (Fire TV / Android TV)
-
-Grab the signed APK from the [**latest release**](https://github.com/ahXN00/OwnTV/releases/latest).
-This link always points at the newest build:
-
-```
-https://github.com/ahXN00/OwnTV/releases/latest/download/OwnTV.apk
-```
-
-- **Fire TV** — install **Downloader** (by AFTVnews), then enter code **`4308278`**. Enable *Apps from
-  Unknown Sources* if prompted.
-- **Android TV / Google TV** — Downloader is on Google Play too, so the same code works. Or sideload
-  with *Send files to TV*, a USB drive, or `adb install OwnTV.apk`.
-
-> Install only from this repository's Releases. Each release ships **two APKs**:
-> `OwnTV.apk` (arm — every real TV box, and what the Downloader code fetches) and
-> `OwnTV-x86_64-vX.X.X.apk` (emulators and rare Intel boxes).
-
-## 🛠️ Building & running
-
-> Only if you want to build from source — otherwise just
-> **[install the APK](#-installing-fire-tv--android-tv)**.
-
-Half the app lives in the separate [OwnTV_Core](https://github.com/ahXN00/OwnTV_Core) repository;
-Gradle downloads it from OwnTV's public Maven repository by itself — **no account or token needed**.
-
-1. **Get the code** — `git clone https://github.com/ahXN00/OwnTV.git` (or download the ZIP).
-2. **Open it** in [Android Studio](https://developer.android.com/studio) and let Gradle sync.
-3. **Pick the build variant** — `standard` for real devices and arm emulators, `x86_64` for x86_64
-   emulators. This matters: the native player only loads on a matching ABI.
-4. **Run** ▶. Minimum **Android 8.0 / API 26**.
-
-Command line: `./gradlew assembleDebug` (`gradlew.bat` on Windows). The APK lands in
-`app/build/outputs/apk/`.
-
-**Tested on** a real TCL Google TV and the Android Studio emulator (Android TV and Google TV images).
-
-## 🤝 Contributing
-
-Contributions, bug reports and ideas are welcome — open an issue or a pull request. Please keep the
-project's player-only, bring-your-own-source positioning and match the existing code style.
-
-<!-- i18n-contribution:start -->
-## Help translate OwnTV
-
-If your language is already available, contribute interface translations across OwnTV's six Android resource components on [Hosted Weblate](https://hosted.weblate.org/projects/owntv/). If it is not listed, [open a language request ticket](https://github.com/ahXN00/OwnTV/issues/new?template=feature_request.yml&title=%5BLanguage%5D%20Add%20) first. A maintainer will review the request, register the locale, and prepare its base translation files on Hosted Weblate. Once the language appears on Hosted Weblate, you can start translating it there. The strings themselves live in [OwnTV's core library repository](https://github.com/ahXN00/OwnTV_Core), together with the language contributor guide covering identifiers, validation, and promotion policy.
-<!-- i18n-contribution:end -->
-
-## 🙏 Credits
-
-<img src="extras/partner-logos/Weblate_logo.svg" alt="Weblate" width="200">
-
-OwnTV speaks 26 languages because people translate it on
-[**Weblate**](https://weblate.org/), which hosts the project free of charge for libre software.
-Thank you to Weblate and to every translator who has given the app their language.
-
-<img src="extras/partner-logos/tmdb_logo.svg" alt="TMDB" width="200">
-
-Movie & series metadata and trailers are provided by [TMDB](https://www.themoviedb.org/).
-**This product uses the TMDB API but is not endorsed or certified by TMDB.**
-
-<img src="extras/partner-logos/opensubtitles_logo.svg" alt="OpenSubtitles" width="200">
-
-Subtitle search & download is powered by [OpenSubtitles.com](https://www.opensubtitles.com/).
-**This product uses the OpenSubtitles API but is not endorsed or certified by OpenSubtitles.** You sign
-in with your own OpenSubtitles account and are subject to their terms and download quotas.
-
-<img src="extras/partner-logos/theintrodb_logo.svg" alt="TheIntroDB" height="120">
-
-**Lyrics and album art** are provided by [LRCLIB](https://lrclib.net/), [MusicBrainz](https://musicbrainz.org/) and the [Cover Art Archive](https://coverartarchive.org/).
-
-Skip times for intros, recaps, end credits and previews come from [TheIntroDB](https://theintrodb.org/),
-a free database built by its community — anyone can add the times a title is still missing there. The
-TheIntroDB logo is the project's own artwork, used unchanged under CC BY-SA 4.0.
-
-### 🎨 Brand
-
-The lowercase **owntv** wordmark was designed for OwnTV by [@m3th0d93](https://github.com/m3th0d93)
-in [issue #227](https://github.com/ahXN00/OwnTV/issues/227).
-
-### ▶️ Playback engines
-
-- **[mpv](https://mpv.io/)** (via [libmpv](https://github.com/mpv-android/mpv-android), built on
-  [FFmpeg](https://ffmpeg.org/)) — the default engine, for the widest IPTV/codec, audio and HDR support.
-- **[Media3 / ExoPlayer](https://github.com/androidx/media)** — the fast-start engine for Live TV
-  preview and HLS.
-
-Which of the two starts a stream is yours to set, separately for Live TV and for Movies & Series
-(Settings → Player): either order, or one engine only with the automatic handover turned off.
-
-### 🧩 Built with
-
-[Jetpack Compose for TV](https://developer.android.com/jetpack/compose) ·
-[Room](https://developer.android.com/jetpack/androidx/releases/room) ·
-[Koin](https://insert-koin.io/) ·
-[OkHttp](https://square.github.io/okhttp/) ·
-[Coil](https://coil-kt.github.io/coil/) ·
-[ZXing](https://github.com/zxing/zxing) — and the wider Kotlin / AndroidX open-source ecosystem.
-Thank you to all their maintainers. See each project for its own license.
-
-## ⚖️ Legal
-
-OwnTV is a media **player** only. It ships with no channels, playlists, subscriptions, or content, and
-does not endorse or facilitate access to unauthorized streams. Users are solely responsible for the
-sources they add and for complying with the laws and rights that apply to them.
-
-## 📄 License
-
-Released under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE](LICENSE).
-
-In short: you're free to use, study, modify, and redistribute OwnTV, including commercially — but any
-redistributed version (including forks and commercial products built on it) must also be licensed under
-GPLv3 and its source made available.
-
----
-
-<sub>OwnTV is an open-source, player-only project, built with the help of AI.</sub>
+<sub>MyTV 是基于 <a href="https://github.com/ahXN00/OwnTV">OwnTV</a> 修改的非官方衍生版本，遵循 GPLv3。</sub>
